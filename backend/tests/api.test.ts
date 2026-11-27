@@ -1,0 +1,200 @@
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
+import request from 'supertest';
+import { createApp } from '../src/app.js';
+import { resetStore } from '../src/db/store.js';
+import { runMigrations } from '../src/db/migrate.js';
+import { closePool } from '../src/db/pool.js';
+
+const app = createApp();
+
+describe('APIHub Backend', () => {
+  beforeAll(async () => {
+    await runMigrations();
+  });
+
+  beforeEach(async () => {
+    await resetStore();
+  });
+
+  afterAll(async () => {
+    await closePool();
+  });
+
+  it('serves health and public catalog without an API key', async () => {
+    const health = await request(app).get('/health');
+    expect(health.status).toBe(200);
+    expect(health.body.plan).toBe('free');
+
+    const catalog = await request(app).get('/api/catalog');
+    expect(catalog.status).toBe(200);
+    expect(catalog.headers['x-request-id']).toBeTruthy();
+    expect(catalog.headers['x-response-time']).toMatch(/ms$/);
+    expect(catalog.body.datasets.length).toBe(19);
+    expect(catalog.body.extraRoutes.length).toBeGreaterThanOrEqual(7);
+
+    const openapi = await request(app).get('/api/openapi.json');
+    expect(openapi.status).toBe(200);
+    expect(openapi.body.openapi).toBe('3.0.3');
+    expect(openapi.body.paths['/api/v1/jokes']).toBeTruthy();
+  });
+
+  it('registers a user with a free API key, logs in, and manages keys', async () => {
+    const reg = await request(app).post('/auth/register').send({
+      name: 'Mahi Dev',
+      email: 'mahi@example.dev',
+      password: 'password123',
+    });
+
+    expect(reg.status).toBe(201);
+    expect(reg.body.user.plan).toBe('free');
+    expect(reg.body.apiKey.key).toMatch(/^aph_live_/);
+
+    const token = reg.body.token;
+    const login = await request(app).post('/auth/login').send({
+      email: 'mahi@example.dev',
+      password: 'password123',
+    });
+    expect(login.status).toBe(200);
+
+    const createdKey = await request(app)
+      .post('/keys')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Portfolio App' });
+    expect(createdKey.status).toBe(201);
+
+    const keyId = createdKey.body.key.id;
+    const keyValue = createdKey.body.key.key;
+
+    // Disable key and verify 403
+    const disabled = await request(app)
+      .patch(`/keys/${keyId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ active: false });
+    expect(disabled.status).toBe(200);
+
+    const blocked = await request(app)
+      .get('/api/v1/users')
+      .set('x-api-key', keyValue);
+    expect(blocked.status).toBe(403);
+
+    // Delete key
+    const del = await request(app)
+      .delete(`/keys/${keyId}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(del.status).toBe(200);
+  });
+
+  it('requires a valid API key for /api/v1/* and supports pagination, filter, sort, search, fields, and simulation', async () => {
+    const noKey = await request(app).get('/api/v1/products');
+    expect(noKey.status).toBe(401);
+
+    const reg = await request(app).post('/auth/register').send({
+      name: 'Frontend Dev',
+      email: 'dev@example.dev',
+      password: 'password123',
+    });
+    const apiKey = reg.body.apiKey.key;
+
+    // Filter + sort + fields via x-api-key
+    const productsRes = await request(app)
+      .get('/api/v1/products?category=electronics&sort=price&order=asc&fields=id,title,price')
+      .set('x-api-key', apiKey);
+    expect(productsRes.status).toBe(200);
+    expect(productsRes.headers['x-apihub-plan']).toBe('free');
+    expect(productsRes.headers['x-apihub-requests']).toBe('1');
+    expect(productsRes.body.data.length).toBeGreaterThan(0);
+    expect(Object.keys(productsRes.body.data[0])).toEqual(['id', 'title', 'price']);
+    const prices = productsRes.body.data.map((p: { price: number }) => p.price);
+    expect(prices).toEqual([...prices].sort((a, b) => a - b));
+
+    // Pagination + query param key
+    const pagedRes = await request(app).get(`/api/v1/users?page=2&limit=5&apiKey=${apiKey}`);
+    expect(pagedRes.status).toBe(200);
+    expect(pagedRes.body.data.length).toBe(5);
+    expect(pagedRes.body.meta.page).toBe(2);
+    expect(pagedRes.body.meta.hasPrev).toBe(true);
+
+    // Search + range filter via Bearer key
+    const searchRes = await request(app)
+      .get('/api/v1/products?q=keyboard&price_gte=100')
+      .set('Authorization', `Bearer ${apiKey}`);
+    expect(searchRes.status).toBe(200);
+    expect(searchRes.body.data.length).toBe(1);
+
+    // Nested route
+    const commentsRes = await request(app)
+      .get('/api/v1/posts/1/comments')
+      .set('x-api-key', apiKey);
+    expect(commentsRes.status).toBe(200);
+    expect(commentsRes.body.data.length).toBe(2);
+
+    // Simulated status
+    const simStatus = await request(app)
+      .get('/api/v1/todos?status=503')
+      .set('x-api-key', apiKey);
+    expect(simStatus.status).toBe(503);
+    expect(simStatus.body.simulatedStatus).toBe(503);
+
+    // Simulated POST
+    const simPost = await request(app)
+      .post('/api/v1/todos')
+      .set('x-api-key', apiKey)
+      .send({ todo: 'Test simulated create', completed: false });
+    expect(simPost.status).toBe(201);
+    expect(simPost.body.simulated).toBe(true);
+    expect(simPost.body.data.todo).toBe('Test simulated create');
+
+    // Random, stats, nested user/product routes, mock-login, and echo
+    const randomQuote = await request(app).get('/api/v1/quotes/random').set('x-api-key', apiKey);
+    expect(randomQuote.status).toBe(200);
+    expect(randomQuote.body.data.quote).toBeTruthy();
+
+    const productStats = await request(app).get('/api/v1/products/stats').set('x-api-key', apiKey);
+    expect(productStats.status).toBe(200);
+    expect(productStats.body.total).toBe(12);
+    expect(productStats.body.numericStats.price.min).toBeGreaterThan(0);
+
+    const productReviews = await request(app).get('/api/v1/products/1/reviews').set('x-api-key', apiKey);
+    expect(productReviews.status).toBe(200);
+    expect(productReviews.body.data.length).toBe(2);
+
+    const userOrders = await request(app).get('/api/v1/users/1/orders').set('x-api-key', apiKey);
+    expect(userOrders.status).toBe(200);
+    expect(userOrders.body.data.length).toBe(1);
+
+    const mockLogin = await request(app)
+      .post('/api/v1/auth/mock-login')
+      .set('x-api-key', apiKey)
+      .send({ email: 'amina@example.dev' });
+    expect(mockLogin.status).toBe(200);
+    expect(mockLogin.body.accessToken).toMatch(/^mock_jwt_/);
+
+    const echoRes = await request(app)
+      .post('/api/v1/echo?foo=bar')
+      .set('x-api-key', apiKey)
+      .send({ hello: 'world' });
+    expect(echoRes.status).toBe(200);
+    expect(echoRes.body.body.hello).toBe('world');
+    expect(echoRes.body.query.foo).toBe('bar');
+
+    // Huge jokes dataset + filtered random jokes
+    const jokesList = await request(app).get('/api/v1/jokes?limit=100').set('x-api-key', apiKey);
+    expect(jokesList.status).toBe(200);
+    expect(jokesList.body.meta.total).toBe(60);
+
+    const randomJokes = await request(app)
+      .get('/api/v1/jokes/random?category=programming&count=3')
+      .set('x-api-key', apiKey);
+    expect(randomJokes.status).toBe(200);
+    expect(randomJokes.body.data.length).toBe(3);
+    expect(randomJokes.body.data.every((j: { category: string }) => j.category === 'programming')).toBe(true);
+
+    // Malformed JSON returns 400
+    const badJson = await request(app)
+      .post('/api/v1/echo')
+      .set('x-api-key', apiKey)
+      .set('Content-Type', 'application/json')
+      .send('{"broken":');
+    expect(badJson.status).toBe(400);
+  });
+});
