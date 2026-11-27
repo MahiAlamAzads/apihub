@@ -4,6 +4,7 @@ import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import authRoutes from './modules/auth/auth.routes.js';
 import keyRoutes from './modules/keys/keys.routes.js';
+import creditRoutes from './modules/credit/credit.routes.js';
 import mockRoutes from './modules/mock/mock.routes.js';
 import * as mockController from './modules/mock/mock.controller.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -69,7 +70,7 @@ export function createApp() {
   app.get('/api/catalog', mockController.catalog);
   app.get('/api/openapi.json', mockController.openapi);
   app.use('/auth', authRoutes);
-  app.use('/keys', keyRoutes);
+  app.use('/keys', keyRoutes);    
   app.use('/credit', creditRoutes);
   app.use('/api/v1', mockRoutes);
 

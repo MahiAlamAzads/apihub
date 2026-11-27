@@ -21,11 +21,19 @@ export interface ApiKey {
 export interface DatasetMeta {
   name: string;
   label: string;
+  category: string;
   description: string;
   endpoint: string;
   count: number;
   fields: string[];
   sampleQuery: string;
+}
+
+export interface DatasetGroup {
+  id: string;
+  label: string;
+  description: string;
+  datasets: DatasetMeta[];
 }
 
 export interface QueryParamDoc {
@@ -42,6 +50,7 @@ export interface ExtraRouteDoc {
 
 export interface CatalogResponse {
   datasets: DatasetMeta[];
+  groups?: DatasetGroup[];
   extraRoutes?: ExtraRouteDoc[];
   queryParams: QueryParamDoc[];
 }

@@ -1,11 +1,13 @@
 import { createApp } from './app.js';
 import { runMigrations } from './db/migrate.js';
+import { seedDefaultData } from './db/seed.js';
 import { closePool } from './db/pool.js';
 
 const PORT = Number(process.env.PORT) || 4000;
 
 async function start() {
   await runMigrations();
+  await seedDefaultData();
   const app = createApp();
 
   const server = app.listen(PORT, () => {

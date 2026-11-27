@@ -129,10 +129,14 @@ export function PlaygroundPage({
               onChange={(e) => setResource(e.target.value)}
               className={inputCls}
             >
-              {(catalog?.datasets ?? []).map((ds) => (
-                <option key={ds.name} value={ds.name}>
-                  /api/v1/{ds.name} ({ds.count} items)
-                </option>
+              {(catalog?.groups?.length ? catalog.groups : [{ id: 'all', label: 'Datasets', description: '', datasets: catalog?.datasets ?? [] }]).map((group) => (
+                <optgroup key={group.id} label={group.label}>
+                  {group.datasets.map((ds) => (
+                    <option key={ds.name} value={ds.name}>
+                      /api/v1/{ds.name} ({ds.count} items)
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>

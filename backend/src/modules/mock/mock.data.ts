@@ -1,11 +1,21 @@
+import { rawCountries } from './countries.data.js';
+
 export interface DatasetMeta {
   name: string;
   label: string;
+  category: string;
   description: string;
   endpoint: string;
   count: number;
   fields: string[];
   sampleQuery: string;
+}
+
+export interface DatasetGroup {
+  id: string;
+  label: string;
+  description: string;
+  datasets: DatasetMeta[];
 }
 
 export const users = [
@@ -172,14 +182,10 @@ export const quotes = [
   { id: 5, quote: 'Programs must be written for people to read.', author: 'Harold Abelson', category: 'engineering' },
 ];
 
-export const countries = [
-  { id: 1, name: 'Bangladesh', code: 'BD', dialCode: '+880', currency: 'BDT', region: 'Asia', population: 173000000, capital: 'Dhaka' },
-  { id: 2, name: 'United States', code: 'US', dialCode: '+1', currency: 'USD', region: 'Americas', population: 335000000, capital: 'Washington, D.C.' },
-  { id: 3, name: 'Singapore', code: 'SG', dialCode: '+65', currency: 'SGD', region: 'Asia', population: 5900000, capital: 'Singapore' },
-  { id: 4, name: 'Japan', code: 'JP', dialCode: '+81', currency: 'JPY', region: 'Asia', population: 124000000, capital: 'Tokyo' },
-  { id: 5, name: 'Spain', code: 'ES', dialCode: '+34', currency: 'EUR', region: 'Europe', population: 48000000, capital: 'Madrid' },
-  { id: 6, name: 'Switzerland', code: 'CH', dialCode: '+41', currency: 'CHF', region: 'Europe', population: 8900000, capital: 'Bern' },
-];
+export const countries = rawCountries.map((country, index) => ({
+  id: index + 1,
+  ...country,
+}));
 
 export const jokes = [
   { id: 1, category: 'programming', type: 'twopart', setup: 'Why do programmers prefer dark mode?', punchline: 'Because light attracts bugs.', likes: 245, rating: 4.9, safe: true },
@@ -267,23 +273,52 @@ export const DATASETS: Record<string, Record<string, unknown>[]> = {
 };
 
 export const DATASET_CATALOG: DatasetMeta[] = [
-  { name: 'users', label: 'Users', description: 'Developer & team profiles with roles, locations, avatars, and active status.', endpoint: '/api/v1/users', count: users.length, fields: Object.keys(users[0]), sampleQuery: '/api/v1/users?role=developer&limit=5' },
-  { name: 'products', label: 'Products', description: 'E-commerce catalog with pricing, discounts, ratings, stock, and categories.', endpoint: '/api/v1/products', count: products.length, fields: Object.keys(products[0]), sampleQuery: '/api/v1/products?category=electronics&sort=price&order=asc' },
-  { name: 'posts', label: 'Posts', description: 'Tech blog articles with tags, reactions, view counts, and publish state.', endpoint: '/api/v1/posts', count: posts.length, fields: Object.keys(posts[0]), sampleQuery: '/api/v1/posts?published=true&sort=reactions&order=desc' },
-  { name: 'comments', label: 'Comments', description: 'Discussion comments linked to posts and users.', endpoint: '/api/v1/comments', count: comments.length, fields: Object.keys(comments[0]), sampleQuery: '/api/v1/comments?postId=1' },
-  { name: 'carts', label: 'Carts', description: 'Shopping carts with line items, quantities, totals, and checkout status.', endpoint: '/api/v1/carts', count: carts.length, fields: Object.keys(carts[0]), sampleQuery: '/api/v1/carts?status=active' },
-  { name: 'todos', label: 'Todos', description: 'Task items with completion state, priority levels, and due dates.', endpoint: '/api/v1/todos', count: todos.length, fields: Object.keys(todos[0]), sampleQuery: '/api/v1/todos?completed=false&priority=high' },
-  { name: 'categories', label: 'Categories', description: 'Product/content categories with slugs and featured flags.', endpoint: '/api/v1/categories', count: categories.length, fields: Object.keys(categories[0]), sampleQuery: '/api/v1/categories?featured=true' },
-  { name: 'orders', label: 'Orders', description: 'E-commerce orders with payment method, shipping city, and status.', endpoint: '/api/v1/orders', count: orders.length, fields: Object.keys(orders[0]), sampleQuery: '/api/v1/orders?status=delivered' },
-  { name: 'reviews', label: 'Reviews', description: 'Verified product reviews with star ratings and helpful counts.', endpoint: '/api/v1/reviews', count: reviews.length, fields: Object.keys(reviews[0]), sampleQuery: '/api/v1/reviews?productId=1' },
-  { name: 'notifications', label: 'Notifications', description: 'In-app user notifications with read state and type.', endpoint: '/api/v1/notifications', count: notifications.length, fields: Object.keys(notifications[0]), sampleQuery: '/api/v1/notifications?read=false' },
-  { name: 'invoices', label: 'Invoices', description: 'SaaS billing invoices with plan tier, amount, and due dates.', endpoint: '/api/v1/invoices', count: invoices.length, fields: Object.keys(invoices[0]), sampleQuery: '/api/v1/invoices?status=paid' },
-  { name: 'transactions', label: 'Transactions', description: 'Wallet credit/debit ledger entries with merchant and category.', endpoint: '/api/v1/transactions', count: transactions.length, fields: Object.keys(transactions[0]), sampleQuery: '/api/v1/transactions?type=debit' },
-  { name: 'jobs', label: 'Jobs', description: 'Tech job board listings with salary ranges, remote flag, and tags.', endpoint: '/api/v1/jobs', count: jobs.length, fields: Object.keys(jobs[0]), sampleQuery: '/api/v1/jobs?remote=true' },
-  { name: 'events', label: 'Events', description: 'Conferences, workshops, meetups, and hackathons with capacity.', endpoint: '/api/v1/events', count: events.length, fields: Object.keys(events[0]), sampleQuery: '/api/v1/events?online=true' },
-  { name: 'movies', label: 'Movies', description: 'Film catalog with genre, release year, rating, and poster URLs.', endpoint: '/api/v1/movies', count: movies.length, fields: Object.keys(movies[0]), sampleQuery: '/api/v1/movies?genre=sci-fi' },
-  { name: 'recipes', label: 'Recipes', description: 'Food recipes with cuisine, prep/cook time, calories, and difficulty.', endpoint: '/api/v1/recipes', count: recipes.length, fields: Object.keys(recipes[0]), sampleQuery: '/api/v1/recipes?difficulty=easy' },
-  { name: 'quotes', label: 'Quotes', description: 'Programming and design quotes with author and category.', endpoint: '/api/v1/quotes', count: quotes.length, fields: Object.keys(quotes[0]), sampleQuery: '/api/v1/quotes/random' },
-  { name: 'countries', label: 'Countries', description: 'Country reference data with ISO codes, dial codes, and currencies.', endpoint: '/api/v1/countries', count: countries.length, fields: Object.keys(countries[0]), sampleQuery: '/api/v1/countries?region=Asia' },
-  { name: 'jokes', label: 'Jokes', description: 'Large 60-joke collection across programming, tech, dad, pun, science, and general categories.', endpoint: '/api/v1/jokes', count: jokes.length, fields: Object.keys(jokes[0]), sampleQuery: '/api/v1/jokes/random?category=programming&count=3' },
+  // E-Commerce & Retail
+  { name: 'products', label: 'Products', category: 'E-Commerce & Retail', description: 'E-commerce catalog with pricing, discounts, ratings, stock, and categories.', endpoint: '/api/v1/products', count: products.length, fields: Object.keys(products[0]), sampleQuery: '/api/v1/products?category=electronics&sort=price&order=asc' },
+  { name: 'categories', label: 'Categories', category: 'E-Commerce & Retail', description: 'Product/content categories with slugs and featured flags.', endpoint: '/api/v1/categories', count: categories.length, fields: Object.keys(categories[0]), sampleQuery: '/api/v1/categories?featured=true' },
+  { name: 'carts', label: 'Carts', category: 'E-Commerce & Retail', description: 'Shopping carts with line items, quantities, totals, and checkout status.', endpoint: '/api/v1/carts', count: carts.length, fields: Object.keys(carts[0]), sampleQuery: '/api/v1/carts?status=active' },
+  { name: 'orders', label: 'Orders', category: 'E-Commerce & Retail', description: 'E-commerce orders with payment method, shipping city, and status.', endpoint: '/api/v1/orders', count: orders.length, fields: Object.keys(orders[0]), sampleQuery: '/api/v1/orders?status=delivered' },
+  { name: 'reviews', label: 'Reviews', category: 'E-Commerce & Retail', description: 'Verified product reviews with star ratings and helpful counts.', endpoint: '/api/v1/reviews', count: reviews.length, fields: Object.keys(reviews[0]), sampleQuery: '/api/v1/reviews?productId=1' },
+
+  // Social & Content
+  { name: 'users', label: 'Users', category: 'Social & Content', description: 'Developer & team profiles with roles, locations, avatars, and active status.', endpoint: '/api/v1/users', count: users.length, fields: Object.keys(users[0]), sampleQuery: '/api/v1/users?role=developer&limit=5' },
+  { name: 'posts', label: 'Posts', category: 'Social & Content', description: 'Tech blog articles with tags, reactions, view counts, and publish state.', endpoint: '/api/v1/posts', count: posts.length, fields: Object.keys(posts[0]), sampleQuery: '/api/v1/posts?published=true&sort=reactions&order=desc' },
+  { name: 'comments', label: 'Comments', category: 'Social & Content', description: 'Discussion comments linked to posts and users.', endpoint: '/api/v1/comments', count: comments.length, fields: Object.keys(comments[0]), sampleQuery: '/api/v1/comments?postId=1' },
+  { name: 'notifications', label: 'Notifications', category: 'Social & Content', description: 'In-app user notifications with read state and type.', endpoint: '/api/v1/notifications', count: notifications.length, fields: Object.keys(notifications[0]), sampleQuery: '/api/v1/notifications?read=false' },
+
+  // Finance & Business
+  { name: 'invoices', label: 'Invoices', category: 'Finance & Business', description: 'SaaS billing invoices with plan tier, amount, and due dates.', endpoint: '/api/v1/invoices', count: invoices.length, fields: Object.keys(invoices[0]), sampleQuery: '/api/v1/invoices?status=paid' },
+  { name: 'transactions', label: 'Transactions', category: 'Finance & Business', description: 'Wallet credit/debit ledger entries with merchant and category.', endpoint: '/api/v1/transactions', count: transactions.length, fields: Object.keys(transactions[0]), sampleQuery: '/api/v1/transactions?type=debit' },
+  { name: 'jobs', label: 'Jobs', category: 'Finance & Business', description: 'Tech job board listings with salary ranges, remote flag, and tags.', endpoint: '/api/v1/jobs', count: jobs.length, fields: Object.keys(jobs[0]), sampleQuery: '/api/v1/jobs?remote=true' },
+
+  // Productivity & Events
+  { name: 'todos', label: 'Todos', category: 'Productivity & Events', description: 'Task items with completion state, priority levels, and due dates.', endpoint: '/api/v1/todos', count: todos.length, fields: Object.keys(todos[0]), sampleQuery: '/api/v1/todos?completed=false&priority=high' },
+  { name: 'events', label: 'Events', category: 'Productivity & Events', description: 'Conferences, workshops, meetups, and hackathons with capacity.', endpoint: '/api/v1/events', count: events.length, fields: Object.keys(events[0]), sampleQuery: '/api/v1/events?online=true' },
+
+  // Entertainment & Fun
+  { name: 'jokes', label: 'Jokes', category: 'Entertainment & Fun', description: 'Large 60-joke collection across programming, tech, dad, pun, science, and general categories.', endpoint: '/api/v1/jokes', count: jokes.length, fields: Object.keys(jokes[0]), sampleQuery: '/api/v1/jokes/random?category=programming&count=3' },
+  { name: 'quotes', label: 'Quotes', category: 'Entertainment & Fun', description: 'Programming and design quotes with author and category.', endpoint: '/api/v1/quotes', count: quotes.length, fields: Object.keys(quotes[0]), sampleQuery: '/api/v1/quotes/random' },
+  { name: 'movies', label: 'Movies', category: 'Entertainment & Fun', description: 'Film catalog with genre, release year, rating, and poster URLs.', endpoint: '/api/v1/movies', count: movies.length, fields: Object.keys(movies[0]), sampleQuery: '/api/v1/movies?genre=sci-fi' },
+  { name: 'recipes', label: 'Recipes', category: 'Entertainment & Fun', description: 'Food recipes with cuisine, prep/cook time, calories, and difficulty.', endpoint: '/api/v1/recipes', count: recipes.length, fields: Object.keys(recipes[0]), sampleQuery: '/api/v1/recipes?difficulty=easy' },
+
+  // Reference & Geo
+  { name: 'countries', label: 'Countries', category: 'Reference & Geo', description: 'Country reference data with ISO codes, dial codes, and currencies.', endpoint: '/api/v1/countries', count: countries.length, fields: Object.keys(countries[0]), sampleQuery: '/api/v1/countries?region=Asia' },
 ];
+
+const GROUP_DESCRIPTIONS: Record<string, string> = {
+  'E-Commerce & Retail': 'Storefronts, product catalogs, carts, orders, and customer reviews.',
+  'Social & Content': 'User profiles, blog posts, threaded comments, and notifications.',
+  'Finance & Business': 'SaaS invoices, wallet transactions, and tech job boards.',
+  'Productivity & Events': 'Task managers, checklists, conferences, and meetups.',
+  'Entertainment & Fun': 'Jokes, quotes, movies, and food recipes.',
+  'Reference & Geo': 'Country codes, currencies, regions, and capitals.',
+};
+
+export const DATASET_GROUPS: DatasetGroup[] = Object.entries(GROUP_DESCRIPTIONS).map(
+  ([label, description]) => ({
+    id: label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+    label,
+    description,
+    datasets: DATASET_CATALOG.filter((ds) => ds.category === label),
+  })
+);

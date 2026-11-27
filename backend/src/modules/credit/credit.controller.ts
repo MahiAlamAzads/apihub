@@ -9,7 +9,7 @@ export async function show(
 ): Promise<void> {
     try {
         const credit = await getUserCredit(req.user!.id);
-        res.json();
+        res.json(credit);
     } catch (err) {
         next(err);
     }

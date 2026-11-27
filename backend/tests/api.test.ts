@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
 import request from 'supertest';
+
+// Always isolate tests from the development database
+process.env.DATABASE_URL = 'postgresql://mahi:1234@localhost:5432/apihub_test';
+
 import { createApp } from '../src/app.js';
 import { resetStore } from '../src/db/store.js';
 import { runMigrations } from '../src/db/migrate.js';
@@ -30,6 +34,7 @@ describe('APIHub Backend', () => {
     expect(catalog.headers['x-request-id']).toBeTruthy();
     expect(catalog.headers['x-response-time']).toMatch(/ms$/);
     expect(catalog.body.datasets.length).toBe(19);
+    expect(catalog.body.groups.length).toBe(6);
     expect(catalog.body.extraRoutes.length).toBeGreaterThanOrEqual(7);
 
     const openapi = await request(app).get('/api/openapi.json');
@@ -188,6 +193,23 @@ describe('APIHub Backend', () => {
     expect(randomJokes.status).toBe(200);
     expect(randomJokes.body.data.length).toBe(3);
     expect(randomJokes.body.data.every((j: { category: string }) => j.category === 'programming')).toBe(true);
+
+    // Countries rich schema (all 250 countries)
+    const countriesMeta = await request(app)
+      .get('/api/v1/countries?limit=1')
+      .set('x-api-key', apiKey);
+    expect(countriesMeta.status).toBe(200);
+    expect(countriesMeta.body.meta.total).toBe(250);
+
+    const bdCountry = await request(app)
+      .get('/api/v1/countries?code=BD')
+      .set('x-api-key', apiKey);
+    expect(bdCountry.status).toBe(200);
+    expect(bdCountry.body.data[0].name).toBe('Bangladesh');
+    expect(bdCountry.body.data[0].currency.code).toBe('BDT');
+    expect(bdCountry.body.data[0].callingCode).toBe('+880');
+    expect(bdCountry.body.data[0].flag).toBeTruthy();
+    expect(bdCountry.body.data[0].translations).toBeUndefined();
 
     // Malformed JSON returns 400
     const badJson = await request(app)

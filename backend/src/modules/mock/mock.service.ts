@@ -1,5 +1,5 @@
 import type { Request } from 'express';
-import { DATASETS, DATASET_CATALOG } from './mock.data.js';
+import { DATASETS, DATASET_CATALOG, DATASET_GROUPS } from './mock.data.js';
 import { AppError } from '../../errors/AppError.js';
 
 const RESERVED_QUERY_KEYS = new Set([
@@ -24,6 +24,7 @@ const MAX_DELAY_MS = 5000;
 export function getCatalogData() {
   return {
     datasets: DATASET_CATALOG,
+    groups: DATASET_GROUPS,
     extraRoutes: [
       { method: 'GET', path: '/api/v1/:resource/random', description: 'Return 1 (or ?count=N) random items from a dataset' },
       { method: 'GET', path: '/api/v1/:resource/stats', description: 'Return item count and numeric field min/max/avg stats' },

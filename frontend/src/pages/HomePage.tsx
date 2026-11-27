@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { CatalogResponse, User } from '../types';
 
@@ -7,6 +8,11 @@ interface HomePageProps {
 }
 
 export function HomePage({ catalog, user }: HomePageProps) {
+  const [selectedGroup, setSelectedGroup] = useState<string>('all');
+  const groups = catalog?.groups ?? [];
+  const visibleGroups =
+    selectedGroup === 'all' ? groups : groups.filter((g) => g.id === selectedGroup);
+
   return (
     <div className="grid gap-6">
       <section className="rounded-xl border border-border bg-surface p-6">
@@ -21,19 +27,19 @@ export function HomePage({ catalog, user }: HomePageProps) {
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
           <Link
             to={user ? '/keys' : '/auth'}
-            className="inline-flex items-center justify-center rounded-lg border border-transparent bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast no-underline"
+            className="inline-flex items-center justify-center rounded-lg border border-transparent bg-accent px-4 py-[0.55rem] text-[0.9rem] font-semibold text-accent-contrast no-underline"
           >
             {user ? 'Manage My API Keys' : 'Get Your Free API Key'}
           </Link>
           <Link
             to="/playground"
-            className="inline-flex items-center justify-center rounded-lg border border-border bg-surface-muted px-4 py-2 text-sm font-semibold text-text no-underline"
+            className="inline-flex items-center justify-center rounded-lg border border-border bg-surface-muted px-4 py-[0.55rem] text-[0.9rem] font-semibold text-text no-underline"
           >
             Open Live Playground
           </Link>
           <Link
             to="/docs"
-            className="inline-flex items-center justify-center rounded-lg border border-border bg-surface-muted px-4 py-2 text-sm font-semibold text-text no-underline"
+            className="inline-flex items-center justify-center rounded-lg border border-border bg-surface-muted px-4 py-[0.55rem] text-[0.9rem] font-semibold text-text no-underline"
           >
             Read API Docs
           </Link>
@@ -59,29 +65,70 @@ export function HomePage({ catalog, user }: HomePageProps) {
 
       <section className="rounded-xl border border-border bg-surface p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="m-0 text-[1.17rem] font-bold">Available Mock Datasets</h3>
+          <h3 className="m-0 text-[1.17rem] font-bold">
+            Mock Datasets by Category ({catalog?.datasets.length ?? 0})
+          </h3>
           <Link to="/docs" className="text-[0.9rem] text-muted">
             View full docs →
           </Link>
         </div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5">
-          {(catalog?.datasets ?? []).map((ds) => (
-            <div key={ds.name} className="rounded-xl border border-border bg-surface p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong>{ds.label}</strong>
-                <span className="inline-flex items-center rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-accent">
-                  {ds.count} items
-                </span>
+
+        <div className="mb-5 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setSelectedGroup('all')}
+            className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
+              selectedGroup === 'all'
+                ? 'border-transparent bg-accent text-accent-contrast'
+                : 'border-border bg-surface-muted text-text'
+            }`}
+          >
+            All ({catalog?.datasets.length ?? 0})
+          </button>
+          {groups.map((group) => (
+            <button
+              key={group.id}
+              type="button"
+              onClick={() => setSelectedGroup(group.id)}
+              className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
+                selectedGroup === group.id
+                  ? 'border-transparent bg-accent text-accent-contrast'
+                  : 'border-border bg-surface-muted text-text'
+              }`}
+            >
+              {group.label} ({group.datasets.length})
+            </button>
+          ))}
+        </div>
+
+        <div className="grid gap-6">
+          {visibleGroups.map((group) => (
+            <div key={group.id}>
+              <div className="mb-3 border-b border-border pb-2">
+                <h4 className="m-0 text-base font-bold">{group.label}</h4>
+                <p className="m-0 text-xs text-muted">{group.description}</p>
               </div>
-              <p className="my-2 text-sm text-muted">{ds.description}</p>
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                <code className="text-xs">{ds.endpoint}</code>
-                <Link
-                  to={`/playground?resource=${encodeURIComponent(ds.name)}`}
-                  className="inline-flex items-center justify-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-text no-underline"
-                >
-                  Try it
-                </Link>
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5">
+                {group.datasets.map((ds) => (
+                  <div key={ds.name} className="rounded-xl border border-border bg-surface p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <strong>{ds.label}</strong>
+                      <span className="inline-flex items-center rounded-full border border-border bg-surface-muted px-[0.6rem] py-[0.2rem] text-xs font-semibold text-accent">
+                        {ds.count} items
+                      </span>
+                    </div>
+                    <p className="my-2 text-sm text-muted">{ds.description}</p>
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                      <code className="text-xs">{ds.endpoint}</code>
+                      <Link
+                        to={`/playground?resource=${encodeURIComponent(ds.name)}`}
+                        className="inline-flex items-center justify-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-text no-underline"
+                      >
+                        Try it
+                      </Link>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           ))}
