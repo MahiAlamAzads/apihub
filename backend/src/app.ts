@@ -2,34 +2,39 @@ import crypto from 'node:crypto';
 import express from 'express';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
+import ecommerceRoutes from '@apihub/ecommerce-service/routes';
+import socialRoutes from '@apihub/social-service/routes';
+import financeRoutes from '@apihub/finance-service/routes';
+import productivityRoutes from '@apihub/productivity-service/routes';
+import entertainmentRoutes from '@apihub/entertainment-service/routes';
+import referenceRoutes from '@apihub/reference-service/routes';
 import authRoutes from './modules/auth/auth.routes.js';
 import keyRoutes from './modules/keys/keys.routes.js';
 import creditRoutes from './modules/credit/credit.routes.js';
 import mockRoutes from './modules/mock/mock.routes.js';
 import * as mockController from './modules/mock/mock.controller.js';
+import { createServiceGateway } from './gateway/serviceGateway.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 export function createApp() {
   const app = express();
 
-  const globalRateLimiter = rateLimit({
-    windowMs: 1000,
-    limit: 1000,
-    standardHeaders: 'draft-7',
-    legacyHeaders: false,
-    message: {
-      error: 'Too Many Requests',
-      message: 'Global rate limit exceeded (1000 requests per second per IP).',
-    },
-  });
+  app.use(cors({ origin: '*' }));
+  app.use(express.json({ limit: '1mb' }));
+  app.use(
+    rateLimit({
+      windowMs: 1000,
+      limit: 1000,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+    })
+  );
 
+  // Attach a unique Request ID and X-Response-Time to every response
   app.use((req, res, next) => {
-    const requestId = (req.headers['x-request-id'] as string) || crypto.randomUUID();
     const start = performance.now();
+    const requestId = (req.headers['x-request-id'] as string) || crypto.randomUUID();
     res.setHeader('X-Request-Id', requestId);
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('Referrer-Policy', 'no-referrer');
 
     const origEnd = res.end.bind(res);
     res.end = ((...args: Parameters<typeof origEnd>) => {
@@ -42,36 +47,29 @@ export function createApp() {
     next();
   });
 
-  app.use(
-    cors({
-      origin: '*',
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'x-api-key', 'X-Request-Id'],
-      exposedHeaders: [
-        'X-APIHub-Plan',
-        'X-APIHub-Requests',
-        'X-Request-Id',
-        'X-Response-Time',
-      ],
-    })
-  );
-  app.use(globalRateLimiter);
-  app.use(express.json({ limit: '1mb' }));
-
   app.get('/health', (_req, res) => {
     res.json({
       status: 'ok',
-      service: 'apihub',
+      service: 'apihub-gateway',
       plan: 'free',
       timestamp: new Date().toISOString(),
     });
   });
 
+  // Core APIHub routes
   app.get('/api/catalog', mockController.catalog);
   app.get('/api/openapi.json', mockController.openapi);
   app.use('/auth', authRoutes);
-  app.use('/keys', keyRoutes);    
+  app.use('/keys', keyRoutes);
   app.use('/credit', creditRoutes);
+
+  // Microservices (local in-process by default, or proxied when *_SERVICE_URL is set)
+  app.use('/api/v1/ecommerce', createServiceGateway('ecommerce-service', 'ECOMMERCE_SERVICE_URL', ecommerceRoutes));
+  app.use('/api/v1/social', createServiceGateway('social-service', 'SOCIAL_SERVICE_URL', socialRoutes));
+  app.use('/api/v1/finance', createServiceGateway('finance-service', 'FINANCE_SERVICE_URL', financeRoutes));
+  app.use('/api/v1/productivity', createServiceGateway('productivity-service', 'PRODUCTIVITY_SERVICE_URL', productivityRoutes));
+  app.use('/api/v1/entertainment', createServiceGateway('entertainment-service', 'ENTERTAINMENT_SERVICE_URL', entertainmentRoutes));
+  app.use('/api/v1/reference', createServiceGateway('reference-service', 'REFERENCE_SERVICE_URL', referenceRoutes));
   app.use('/api/v1', mockRoutes);
 
   app.use((_req, res) => {

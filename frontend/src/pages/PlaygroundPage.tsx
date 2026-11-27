@@ -52,7 +52,9 @@ export function PlaygroundPage({
   if (delay.trim()) queryParts.push(`delay=${encodeURIComponent(delay.trim())}`);
   if (status.trim()) queryParts.push(`status=${encodeURIComponent(status.trim())}`);
 
-  const builtPath = `/api/v1/${resource}${queryParts.length ? `?${queryParts.join('&')}` : ''}`;
+  const selectedDataset = (catalog?.datasets ?? []).find((ds) => ds.name === resource);
+  const basePath = selectedDataset?.endpoint ?? `/api/v1/${resource}`;
+  const builtPath = `${basePath}${queryParts.length ? `?${queryParts.join('&')}` : ''}`;
   const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:4000';
 
   const fetchSnippet = `fetch("${origin}${builtPath}", {
@@ -133,7 +135,7 @@ export function PlaygroundPage({
                 <optgroup key={group.id} label={group.label}>
                   {group.datasets.map((ds) => (
                     <option key={ds.name} value={ds.name}>
-                      /api/v1/{ds.name} ({ds.count} items)
+                      {ds.endpoint} ({ds.count} items)
                     </option>
                   ))}
                 </optgroup>

@@ -40,7 +40,7 @@ describe('APIHub Backend', () => {
     const openapi = await request(app).get('/api/openapi.json');
     expect(openapi.status).toBe(200);
     expect(openapi.body.openapi).toBe('3.0.3');
-    expect(openapi.body.paths['/api/v1/jokes']).toBeTruthy();
+    expect(openapi.body.paths['/api/v1/entertainment/jokes']).toBeTruthy();
   });
 
   it('registers a user with a free API key, logs in, and manages keys', async () => {
@@ -78,7 +78,7 @@ describe('APIHub Backend', () => {
     expect(disabled.status).toBe(200);
 
     const blocked = await request(app)
-      .get('/api/v1/users')
+      .get('/api/v1/social/users')
       .set('x-api-key', keyValue);
     expect(blocked.status).toBe(403);
 
@@ -90,7 +90,7 @@ describe('APIHub Backend', () => {
   });
 
   it('requires a valid API key for /api/v1/* and supports pagination, filter, sort, search, fields, and simulation', async () => {
-    const noKey = await request(app).get('/api/v1/products');
+    const noKey = await request(app).get('/api/v1/ecommerce/products');
     expect(noKey.status).toBe(401);
 
     const reg = await request(app).post('/auth/register').send({
@@ -102,7 +102,7 @@ describe('APIHub Backend', () => {
 
     // Filter + sort + fields via x-api-key
     const productsRes = await request(app)
-      .get('/api/v1/products?category=electronics&sort=price&order=asc&fields=id,title,price')
+      .get('/api/v1/ecommerce/products?category=electronics&sort=price&order=asc&fields=id,title,price')
       .set('x-api-key', apiKey);
     expect(productsRes.status).toBe(200);
     expect(productsRes.headers['x-apihub-plan']).toBe('free');
@@ -113,7 +113,7 @@ describe('APIHub Backend', () => {
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
 
     // Pagination + query param key
-    const pagedRes = await request(app).get(`/api/v1/users?page=2&limit=5&apiKey=${apiKey}`);
+    const pagedRes = await request(app).get(`/api/v1/social/users?page=2&limit=5&apiKey=${apiKey}`);
     expect(pagedRes.status).toBe(200);
     expect(pagedRes.body.data.length).toBe(5);
     expect(pagedRes.body.meta.page).toBe(2);
@@ -121,28 +121,28 @@ describe('APIHub Backend', () => {
 
     // Search + range filter via Bearer key
     const searchRes = await request(app)
-      .get('/api/v1/products?q=keyboard&price_gte=100')
+      .get('/api/v1/ecommerce/products?q=keyboard&price_gte=100')
       .set('Authorization', `Bearer ${apiKey}`);
     expect(searchRes.status).toBe(200);
     expect(searchRes.body.data.length).toBe(1);
 
     // Nested route
     const commentsRes = await request(app)
-      .get('/api/v1/posts/1/comments')
+      .get('/api/v1/social/posts/1/comments')
       .set('x-api-key', apiKey);
     expect(commentsRes.status).toBe(200);
     expect(commentsRes.body.data.length).toBe(2);
 
     // Simulated status
     const simStatus = await request(app)
-      .get('/api/v1/todos?status=503')
+      .get('/api/v1/productivity/todos?status=503')
       .set('x-api-key', apiKey);
     expect(simStatus.status).toBe(503);
     expect(simStatus.body.simulatedStatus).toBe(503);
 
     // Simulated POST
     const simPost = await request(app)
-      .post('/api/v1/todos')
+      .post('/api/v1/productivity/todos')
       .set('x-api-key', apiKey)
       .send({ todo: 'Test simulated create', completed: false });
     expect(simPost.status).toBe(201);
@@ -150,22 +150,22 @@ describe('APIHub Backend', () => {
     expect(simPost.body.data.todo).toBe('Test simulated create');
 
     // Random, stats, nested user/product routes, mock-login, and echo
-    const randomQuote = await request(app).get('/api/v1/quotes/random').set('x-api-key', apiKey);
+    const randomQuote = await request(app).get('/api/v1/entertainment/quotes/random').set('x-api-key', apiKey);
     expect(randomQuote.status).toBe(200);
     expect(randomQuote.body.data.quote).toBeTruthy();
 
-    const productStats = await request(app).get('/api/v1/products/stats').set('x-api-key', apiKey);
+    const productStats = await request(app).get('/api/v1/ecommerce/products/stats').set('x-api-key', apiKey);
     expect(productStats.status).toBe(200);
     expect(productStats.body.total).toBe(12);
     expect(productStats.body.numericStats.price.min).toBeGreaterThan(0);
 
-    const productReviews = await request(app).get('/api/v1/products/1/reviews').set('x-api-key', apiKey);
+    const productReviews = await request(app).get('/api/v1/ecommerce/products/1/reviews').set('x-api-key', apiKey);
     expect(productReviews.status).toBe(200);
     expect(productReviews.body.data.length).toBe(2);
 
-    const userOrders = await request(app).get('/api/v1/users/1/orders').set('x-api-key', apiKey);
-    expect(userOrders.status).toBe(200);
-    expect(userOrders.body.data.length).toBe(1);
+    const userPosts = await request(app).get('/api/v1/social/users/1/posts').set('x-api-key', apiKey);
+    expect(userPosts.status).toBe(200);
+    expect(userPosts.body.data.length).toBe(2);
 
     const mockLogin = await request(app)
       .post('/api/v1/auth/mock-login')
@@ -183,12 +183,12 @@ describe('APIHub Backend', () => {
     expect(echoRes.body.query.foo).toBe('bar');
 
     // Huge jokes dataset + filtered random jokes
-    const jokesList = await request(app).get('/api/v1/jokes?limit=100').set('x-api-key', apiKey);
+    const jokesList = await request(app).get('/api/v1/entertainment/jokes?limit=100').set('x-api-key', apiKey);
     expect(jokesList.status).toBe(200);
     expect(jokesList.body.meta.total).toBe(60);
 
     const randomJokes = await request(app)
-      .get('/api/v1/jokes/random?category=programming&count=3')
+      .get('/api/v1/entertainment/jokes/random?category=programming&count=3')
       .set('x-api-key', apiKey);
     expect(randomJokes.status).toBe(200);
     expect(randomJokes.body.data.length).toBe(3);
@@ -196,13 +196,13 @@ describe('APIHub Backend', () => {
 
     // Countries rich schema (all 250 countries)
     const countriesMeta = await request(app)
-      .get('/api/v1/countries?limit=1')
+      .get('/api/v1/reference/countries?limit=1')
       .set('x-api-key', apiKey);
     expect(countriesMeta.status).toBe(200);
     expect(countriesMeta.body.meta.total).toBe(250);
 
     const bdCountry = await request(app)
-      .get('/api/v1/countries?code=BD')
+      .get('/api/v1/reference/countries?code=BD')
       .set('x-api-key', apiKey);
     expect(bdCountry.status).toBe(200);
     expect(bdCountry.body.data[0].name).toBe('Bangladesh');
@@ -218,5 +218,27 @@ describe('APIHub Backend', () => {
       .set('Content-Type', 'application/json')
       .send('{"broken":');
     expect(badJson.status).toBe(400);
+
+    // Distributed microservice proxy mode (standalone reference-service on its own port)
+    const { createServiceApp } = await import('@apihub/reference-service');
+    const refApp = createServiceApp();
+    const refServer = await new Promise<import('node:http').Server>((resolve) => {
+      const srv = refApp.listen(0, '127.0.0.1', () => resolve(srv));
+    });
+    try {
+      const addr = refServer.address();
+      const port = typeof addr === 'object' && addr ? addr.port : 0;
+      process.env.REFERENCE_SERVICE_URL = `http://127.0.0.1:${port}`;
+
+      const proxied = await request(app)
+        .get('/api/v1/reference/countries?code=BD')
+        .set('x-api-key', apiKey);
+      expect(proxied.status).toBe(200);
+      expect(proxied.headers['x-upstream-service']).toBe('reference-service');
+      expect(proxied.body.data[0].name).toBe('Bangladesh');
+    } finally {
+      delete process.env.REFERENCE_SERVICE_URL;
+      await new Promise<void>((resolve) => refServer.close(() => resolve()));
+    }
   });
 });
