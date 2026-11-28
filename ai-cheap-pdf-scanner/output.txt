@@ -1,0 +1,105 @@
+{
+  "summary": "# Purchase Order Summary\n\n- **Order Number:** POF-00055\n- **Date:** 24-NOV-26\n- **Buyer:** ZXY\n- **Total Amount:** 22,100.00 BDT\n\n## Parties Involved\n- **Buyer / Ship-To:** W. Apparels Ltd. (Dhaka, Bangladesh)\n- **Vendor:** Allahar Dan Accessories (Mirpur-11, Dhaka, Bangladesh)\n\n## Item Details\n- **Total Items:** 6 lines of Thread\n- **Total Quantity:** 393 Cones\n- **Garments Quantity:** 3392 PCS\n- **Currency:** BDT",
+  "data": {
+    "purchase_order": {
+      "order_number": "POF-00055",
+      "date": "24-NOV-26",
+      "buyer": "ZXY",
+      "vendor": {
+        "name": "ALLAHAR DAN ACCESSORIES",
+        "address": "Section-11, Block-E, Road-3, House-44, Lalmatia, Mirpur-11, Dhaka, Bangladesh, 1216",
+        "contact": "MD. MOHIUDDIN",
+        "email": "ada.dhaka@gmail.com",
+        "phone": "+8801812115763"
+      },
+      "ship_to": {
+        "company": "W - APPARELS LTD.",
+        "address": "295/JA/4, RAYER BAZAR, DHAKA, BANGLADESH 1209"
+      },
+      "personnel": {
+        "procurement": "Foysal Hossain",
+        "procurement_email": "foysal.wapparels@gmail.com",
+        "merchandiser": "Mr. Raju (Sr.Merchandiser)",
+        "merchandiser_email": "raju@wapparels.com"
+      },
+      "items": [
+        {
+          "item": "THREAD",
+          "description": "-",
+          "color": "AS PER SAMPLE",
+          "style": "APACARGOIB T",
+          "size": "40/2",
+          "quantity": 74.00,
+          "uom": "CONE",
+          "unit_price": 50.00,
+          "sub_total": 3700.00
+        },
+        {
+          "item": "THREAD",
+          "description": "-",
+          "color": "AS PER SAMPLE",
+          "style": "APACARGOIB T",
+          "size": "20/2",
+          "quantity": 49.00,
+          "uom": "CONE",
+          "unit_price": 60.00,
+          "sub_total": 2940.00
+        },
+        {
+          "item": "THREAD",
+          "description": "-",
+          "color": "AS PER SAMPLE",
+          "style": "APACARGOIB T",
+          "size": "20/3",
+          "quantity": 73.00,
+          "uom": "CONE",
+          "unit_price": 60.00,
+          "sub_total": 4380.00
+        },
+        {
+          "item": "THREAD",
+          "description": "-",
+          "color": "AS PER SAMPLE",
+          "style": "APACARGOIB T",
+          "size": "40/2",
+          "quantity": 74.00,
+          "uom": "CONE",
+          "unit_price": 50.00,
+          "sub_total": 3700.00
+        },
+        {
+          "item": "THREAD",
+          "description": "-",
+          "color": "AS PER SAMPLE",
+          "style": "APACARGOIB T",
+          "size": "20/2",
+          "quantity": 50.00,
+          "uom": "CONE",
+          "unit_price": 60.00,
+          "sub_total": 3000.00
+        },
+        {
+          "item": "THREAD",
+          "description": "-",
+          "color": "AS PER SAMPLE",
+          "style": "APACARGOIB T",
+          "size": "20/3",
+          "quantity": 73.00,
+          "uom": "CONE",
+          "unit_price": 60.00,
+          "sub_total": 4380.00
+        }
+      ],
+      "remarks": {
+        "gmts_qty": "3392 PCS",
+        "costing": "$ 0.65/DZ",
+        "in_words": "TWENTY TWO THOUSAND ONE HUNDRED TAKA ONLY.."
+      },
+      "totals": {
+        "sub_total": 22100.00,
+        "currency": "BDT",
+        "total": 22100.00
+      }
+    }
+  }
+}
