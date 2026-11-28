@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { getJwtSecret } from "../config/env.js";
 
 import {
     findKeyByValue,
@@ -22,8 +23,6 @@ interface JwtPayload {
     sub?: string;
 }
 
-const JWT_SECRET = process.env.JWT_SECRET || "apihub-dev-secret-change-in-prod";
-
 // ============================================================
 // HELPER FUNCTIONS
 // ============================================================
@@ -32,7 +31,7 @@ const JWT_SECRET = process.env.JWT_SECRET || "apihub-dev-secret-change-in-prod";
  * Generate a JWT token for an authenticated user.
  */
 export function signUserToken(userId: string): string {
-    return jwt.sign({ sub: userId }, JWT_SECRET, { expiresIn: "7d" });
+    return jwt.sign({ sub: userId }, getJwtSecret(), { expiresIn: "7d" });
 }
 
 /**
@@ -40,7 +39,7 @@ export function signUserToken(userId: string): string {
  */
 function verifyUserToken(token: string): JwtPayload | null {
     try {
-        return jwt.verify(token, JWT_SECRET) as JwtPayload;
+        return jwt.verify(token, getJwtSecret()) as JwtPayload;
     } catch {
         return null;
     }

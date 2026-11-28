@@ -1,8 +1,18 @@
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
 import request from 'supertest';
+import '../src/config/env.js';
 
 // Always isolate tests from the development database
-process.env.DATABASE_URL = 'postgresql://mahi:1234@localhost:5432/apihub_test';
+if (process.env.TEST_DATABASE_URL?.trim()) {
+  process.env.DATABASE_URL = process.env.TEST_DATABASE_URL.trim();
+} else if (process.env.DATABASE_URL?.trim()) {
+  const dbUrl = new URL(process.env.DATABASE_URL.trim());
+  if (!dbUrl.pathname.endsWith('_test')) {
+    dbUrl.pathname = `${dbUrl.pathname}_test`;
+  }
+  process.env.DATABASE_URL = dbUrl.toString();
+}
+process.env.JWT_SECRET ||= 'test-jwt-secret';
 
 import { createApp } from '../src/app.js';
 import { resetStore } from '../src/db/store.js';

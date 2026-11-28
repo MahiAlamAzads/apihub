@@ -13,6 +13,8 @@ Free mock REST API platform for frontend developers, built with **Node.js + Expr
 ### Quick Start (both backend & frontend)
 From the root directory:
 ```bash
+cp .env.example .env
+# Update DATABASE_URL and JWT_SECRET in .env if needed
 npm run install:all
 npm run dev
 ```

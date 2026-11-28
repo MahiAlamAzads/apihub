@@ -1,11 +1,9 @@
-import 'dotenv/config';
 import { Pool } from 'pg';
+import { getDatabaseUrl } from '../config/env.js';
+
+export { getDatabaseUrl };
 
 let pool: Pool | null = null;
-
-export function getDatabaseUrl(): string {
-  return process.env.DATABASE_URL || 'postgresql://mahi:1234@localhost:5432/apihub';
-}
 
 export function getPool(): Pool {
   if (!pool) {
