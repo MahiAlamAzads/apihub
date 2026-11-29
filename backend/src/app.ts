@@ -2,18 +2,13 @@ import crypto from 'node:crypto';
 import express from 'express';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
-import ecommerceRoutes from '@apihub/ecommerce-service/routes';
-import socialRoutes from '@apihub/social-service/routes';
-import financeRoutes from '@apihub/finance-service/routes';
-import productivityRoutes from '@apihub/productivity-service/routes';
-import entertainmentRoutes from '@apihub/entertainment-service/routes';
-import referenceRoutes from '@apihub/reference-service/routes';
 import authRoutes from './modules/auth/auth.routes.js';
 import keyRoutes from './modules/keys/keys.routes.js';
 import creditRoutes from './modules/credit/credit.routes.js';
 import mockRoutes from './modules/mock/mock.routes.js';
 import * as mockController from './modules/mock/mock.controller.js';
 import { createServiceGateway } from './gateway/serviceGateway.js';
+import { SERVICES } from './gateway/services.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 export function createApp() {
@@ -63,13 +58,10 @@ export function createApp() {
   app.use('/keys', keyRoutes);
   app.use('/credit', creditRoutes);
 
-  // Microservices (local in-process by default, or proxied when *_SERVICE_URL is set)
-  app.use('/api/v1/ecommerce', createServiceGateway('ecommerce-service', 'ECOMMERCE_SERVICE_URL', ecommerceRoutes));
-  app.use('/api/v1/social', createServiceGateway('social-service', 'SOCIAL_SERVICE_URL', socialRoutes));
-  app.use('/api/v1/finance', createServiceGateway('finance-service', 'FINANCE_SERVICE_URL', financeRoutes));
-  app.use('/api/v1/productivity', createServiceGateway('productivity-service', 'PRODUCTIVITY_SERVICE_URL', productivityRoutes));
-  app.use('/api/v1/entertainment', createServiceGateway('entertainment-service', 'ENTERTAINMENT_SERVICE_URL', entertainmentRoutes));
-  app.use('/api/v1/reference', createServiceGateway('reference-service', 'REFERENCE_SERVICE_URL', referenceRoutes));
+  // Microservices (proxied over HTTP to each service's port / URL)
+  for (const service of SERVICES) {
+    app.use(service.mountPath, createServiceGateway(service));
+  }
   app.use('/api/v1', mockRoutes);
 
   app.use((_req, res) => {

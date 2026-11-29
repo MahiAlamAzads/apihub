@@ -14,16 +14,39 @@ if (process.env.TEST_DATABASE_URL?.trim()) {
 }
 process.env.JWT_SECRET ||= 'test-jwt-secret';
 
+import type { Server } from 'node:http';
 import { createApp } from '../src/app.js';
 import { resetStore } from '../src/db/store.js';
 import { runMigrations } from '../src/db/migrate.js';
 import { closePool } from '../src/db/pool.js';
 
 const app = createApp();
+const serviceServers: Server[] = [];
+
+const SERVICE_MODULES = [
+  { envVar: 'ECOMMERCE_SERVICE_URL', path: '../../services/ecommerce-service/src/app.js' },
+  { envVar: 'SOCIAL_SERVICE_URL', path: '../../services/social-service/src/app.js' },
+  { envVar: 'FINANCE_SERVICE_URL', path: '../../services/finance-service/src/app.js' },
+  { envVar: 'PRODUCTIVITY_SERVICE_URL', path: '../../services/productivity-service/src/app.js' },
+  { envVar: 'ENTERTAINMENT_SERVICE_URL', path: '../../services/entertainment-service/src/app.js' },
+  { envVar: 'REFERENCE_SERVICE_URL', path: '../../services/reference-service/src/app.js' },
+];
 
 describe('APIHub Backend', () => {
   beforeAll(async () => {
     await runMigrations();
+
+    for (const svc of SERVICE_MODULES) {
+      const mod = await import(svc.path);
+      const svcApp = mod.createServiceApp();
+      const srv = await new Promise<Server>((resolve) => {
+        const s = svcApp.listen(0, '127.0.0.1', () => resolve(s));
+      });
+      serviceServers.push(srv);
+      const addr = srv.address();
+      const port = typeof addr === 'object' && addr ? addr.port : 0;
+      process.env[svc.envVar] = `http://127.0.0.1:${port}`;
+    }
   });
 
   beforeEach(async () => {
@@ -31,6 +54,9 @@ describe('APIHub Backend', () => {
   });
 
   afterAll(async () => {
+    await Promise.all(
+      serviceServers.map((srv) => new Promise<void>((resolve) => srv.close(() => resolve())))
+    );
     await closePool();
   });
 
@@ -229,26 +255,19 @@ describe('APIHub Backend', () => {
       .send('{"broken":');
     expect(badJson.status).toBe(400);
 
-    // Distributed microservice proxy mode (standalone reference-service on its own port)
-    const { createServiceApp } = await import('@apihub/reference-service');
-    const refApp = createServiceApp();
-    const refServer = await new Promise<import('node:http').Server>((resolve) => {
-      const srv = refApp.listen(0, '127.0.0.1', () => resolve(srv));
-    });
-    try {
-      const addr = refServer.address();
-      const port = typeof addr === 'object' && addr ? addr.port : 0;
-      process.env.REFERENCE_SERVICE_URL = `http://127.0.0.1:${port}`;
+    // Distributed HTTP proxy headers and 502 Bad Gateway when a service is unreachable
+    expect(bdCountry.headers['x-upstream-service']).toBe('reference-service');
 
-      const proxied = await request(app)
+    const prevRefUrl = process.env.REFERENCE_SERVICE_URL;
+    process.env.REFERENCE_SERVICE_URL = 'http://127.0.0.1:1';
+    try {
+      const down = await request(app)
         .get('/api/v1/reference/countries?code=BD')
         .set('x-api-key', apiKey);
-      expect(proxied.status).toBe(200);
-      expect(proxied.headers['x-upstream-service']).toBe('reference-service');
-      expect(proxied.body.data[0].name).toBe('Bangladesh');
+      expect(down.status).toBe(502);
+      expect(down.body.error).toBe('Bad Gateway');
     } finally {
-      delete process.env.REFERENCE_SERVICE_URL;
-      await new Promise<void>((resolve) => refServer.close(() => resolve()));
+      process.env.REFERENCE_SERVICE_URL = prevRefUrl;
     }
   });
 });

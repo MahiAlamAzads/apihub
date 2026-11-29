@@ -1,12 +1,15 @@
 import type { Request } from 'express';
-import { DATASET_CATALOG, DATASET_GROUPS } from './mock.data.js';
+import { buildDatasetGroups, fetchCatalogDatasets } from './mock.data.js';
 
 const MAX_DELAY_MS = 5000;
 
-export function getCatalogData() {
+export async function getCatalogData() {
+  const datasets = await fetchCatalogDatasets();
+  const groups = buildDatasetGroups(datasets);
+
   return {
-    datasets: DATASET_CATALOG,
-    groups: DATASET_GROUPS,
+    datasets,
+    groups,
     extraRoutes: [
       { method: 'GET', path: '/api/v1/<module>/<resource>/random', description: 'Return 1 (or ?count=N) random items from a dataset' },
       { method: 'GET', path: '/api/v1/<module>/<resource>/stats', description: 'Return item count and numeric field min/max/avg stats' },
@@ -77,7 +80,8 @@ export function simulateMockLogin(body: unknown) {
   };
 }
 
-export function getOpenApiSpec(serverUrl: string) {
+export async function getOpenApiSpec(serverUrl: string) {
+  const datasets = await fetchCatalogDatasets();
   const paths: Record<string, unknown> = {
     '/health': {
       get: { summary: 'Health check', responses: { '200': { description: 'Service status' } } },
@@ -94,7 +98,7 @@ export function getOpenApiSpec(serverUrl: string) {
     },
   };
 
-  for (const ds of DATASET_CATALOG) {
+  for (const ds of datasets) {
     paths[ds.endpoint] = {
       get: {
         summary: `List ${ds.label}`,

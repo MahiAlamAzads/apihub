@@ -1,47 +1,71 @@
-import { Router, type NextFunction, type Request, type Response } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { requireApiKey } from '../middleware/auth.js';
+import { getServiceUrl, type ServiceDefinition } from './services.js';
+
+async function readRawBody(req: Request): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) {
+    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+  }
+  return Buffer.concat(chunks);
+}
 
 /**
- * Routes requests for a microservice:
- * - If `envUrlVar` (e.g. ECOMMERCE_SERVICE_URL) is set, forwards the request over HTTP.
- * - Otherwise, runs the local Express router directly in this process.
+ * Proxies every microservice request over HTTP to its configured port or remote host.
  */
-export function createServiceGateway(
-  serviceName: string,
-  envUrlVar: string,
-  localRouter: Router
-): Router {
+export function createServiceGateway(service: ServiceDefinition): Router {
   const gateway = Router();
   gateway.use(requireApiKey);
 
-  gateway.use(async (req: Request, res: Response, next: NextFunction) => {
-    const remoteUrl = process.env[envUrlVar]?.trim();
+  gateway.use(async (req: Request, res: Response) => {
+    const baseUrl = getServiceUrl(service);
+    const target = `${baseUrl}${req.url}`;
 
-    // Local mode (default): run the service router directly
-    if (!remoteUrl) {
-      return localRouter(req, res, next);
-    }
-
-    // Remote mode: forward the request to the separate microservice server
     try {
-      const target = `${remoteUrl.replace(/\/+$/, '')}${req.url}`;
+      const headers: Record<string, string> = {};
+
+      const requestId = res.getHeader('X-Request-Id') ?? req.headers['x-request-id'];
+      if (typeof requestId === 'string' && requestId.trim()) {
+        headers['x-request-id'] = requestId.trim();
+      }
+      if (typeof req.headers.accept === 'string' && req.headers.accept.trim()) {
+        headers.accept = req.headers.accept;
+      }
+
       const hasBody = req.method !== 'GET' && req.method !== 'HEAD';
+      let body: BodyInit | undefined;
+
+      if (hasBody) {
+        const contentType = req.headers['content-type'] ?? '';
+        if (contentType.includes('application/json') || contentType.includes('+json')) {
+          headers['content-type'] = 'application/json';
+          body = JSON.stringify(req.body ?? {});
+        } else {
+          if (typeof contentType === 'string' && contentType.trim()) {
+            headers['content-type'] = contentType;
+          }
+          if (!req.readableEnded) {
+            const raw = await readRawBody(req);
+            body = new Uint8Array(raw);
+          }
+        }
+      }
 
       const upstream = await fetch(target, {
         method: req.method,
-        headers: { 'Content-Type': 'application/json' },
-        body: hasBody ? JSON.stringify(req.body ?? {}) : undefined,
+        headers,
+        body,
       });
 
-      const body = await upstream.text();
+      const responseBuffer = Buffer.from(await upstream.arrayBuffer());
       res.status(upstream.status);
-      res.setHeader('X-Upstream-Service', serviceName);
+      res.setHeader('X-Upstream-Service', service.name);
       res.setHeader('Content-Type', upstream.headers.get('content-type') || 'application/json');
-      res.send(body);
+      res.send(responseBuffer);
     } catch {
       res.status(502).json({
         error: 'Bad Gateway',
-        message: `${serviceName} is unreachable at ${remoteUrl}`,
+        message: `${service.name} is unreachable at ${baseUrl}. Make sure the service is running.`,
       });
     }
   });

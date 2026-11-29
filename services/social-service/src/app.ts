@@ -1,6 +1,7 @@
 import express, { type NextFunction, type Request, type Response } from "express";
 import cors from "cors";
 import routes from "./routes.js";
+import { SOCIAL_CATALOG } from "./catalog.js";
 import { ServiceError } from "./lib/queryEngine.js";
 
 export function createServiceApp() {
@@ -15,6 +16,10 @@ export function createServiceApp() {
       service: "social-service",
       domain: "Social & Content",
     });
+  });
+
+  app.get("/catalog", (_req, res) => {
+    res.json(SOCIAL_CATALOG);
   });
 
   // Works both at root (/) and at /api/v1/social

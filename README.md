@@ -10,7 +10,7 @@ Free mock REST API platform for frontend developers, built with **Node.js + Expr
 
 ## Running Locally
 
-### Quick Start (both backend & frontend)
+### Quick Start (all services, gateway & frontend)
 From the root directory:
 ```bash
 cp .env.example .env
@@ -18,15 +18,28 @@ cp .env.example .env
 npm run install:all
 npm run dev
 ```
-This starts:
-- **Backend** on `http://localhost:4000`
-- **Frontend** on `http://localhost:5173` (Vite proxies `/auth`, `/keys`, `/api`, and `/health` to `http://localhost:4000`)
+Each service runs independently on its own port locally (or on a separate host/device by changing its `*_SERVICE_URL` in `.env`):
+
+| App / Service | Default Port | Env Variable |
+| --- | --- | --- |
+| Frontend (Vite) | `http://localhost:5173` | — |
+| API Gateway (`backend/`) | `http://localhost:4000` | `PORT` |
+| `ecommerce-service` | `http://localhost:4001` | `ECOMMERCE_SERVICE_URL` |
+| `social-service` | `http://localhost:4002` | `SOCIAL_SERVICE_URL` |
+| `finance-service` | `http://localhost:4003` | `FINANCE_SERVICE_URL` |
+| `productivity-service` | `http://localhost:4004` | `PRODUCTIVITY_SERVICE_URL` |
+| `entertainment-service` | `http://localhost:4005` | `ENTERTAINMENT_SERVICE_URL` |
+| `reference-service` | `http://localhost:4006` | `REFERENCE_SERVICE_URL` |
+| `aicanner-service` | `http://localhost:4007` | `AICANNER_SERVICE_URL` |
 
 ### Or Run Separately
 ```bash
-# Backend (port 4000)
-cd backend && npm run dev
+# Gateway (port 4000)
+npm run dev:gateway
+
+# All microservices (ports 4001-4007)
+npm run dev:services
 
 # Frontend (port 5173)
-cd frontend && npm run dev
+npm run dev:frontend
 ```

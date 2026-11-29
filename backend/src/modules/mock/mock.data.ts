@@ -1,9 +1,4 @@
-import { ECOMMERCE_CATALOG } from '@apihub/ecommerce-service/catalog';
-import { SOCIAL_CATALOG } from '@apihub/social-service/catalog';
-import { FINANCE_CATALOG } from '@apihub/finance-service/catalog';
-import { PRODUCTIVITY_CATALOG } from '@apihub/productivity-service/catalog';
-import { ENTERTAINMENT_CATALOG } from '@apihub/entertainment-service/catalog';
-import { REFERENCE_CATALOG } from '@apihub/reference-service/catalog';
+import { SERVICES, getServiceUrl } from '../../gateway/services.js';
 
 export interface DatasetMeta {
   name: string;
@@ -23,15 +18,6 @@ export interface DatasetGroup {
   datasets: DatasetMeta[];
 }
 
-export const DATASET_CATALOG: DatasetMeta[] = [
-  ...ECOMMERCE_CATALOG,
-  ...SOCIAL_CATALOG,
-  ...FINANCE_CATALOG,
-  ...PRODUCTIVITY_CATALOG,
-  ...ENTERTAINMENT_CATALOG,
-  ...REFERENCE_CATALOG,
-];
-
 const GROUP_DESCRIPTIONS: Record<string, string> = {
   'E-Commerce & Retail': 'Storefronts, product catalogs, carts, orders, and customer reviews.',
   'Social & Content': 'User profiles, blog posts, threaded comments, and notifications.',
@@ -41,11 +27,32 @@ const GROUP_DESCRIPTIONS: Record<string, string> = {
   'Reference & Geo': 'Country codes, currencies, regions, and capitals.',
 };
 
-export const DATASET_GROUPS: DatasetGroup[] = Object.entries(GROUP_DESCRIPTIONS).map(
-  ([label, description]) => ({
+export async function fetchCatalogDatasets(): Promise<DatasetMeta[]> {
+  const catalogServices = SERVICES.filter((s) => s.hasCatalog);
+  const results = await Promise.allSettled(
+    catalogServices.map(async (service) => {
+      const url = `${getServiceUrl(service)}/catalog`;
+      const res = await fetch(url, { signal: AbortSignal.timeout(2000) });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data) ? (data as DatasetMeta[]) : [];
+    })
+  );
+
+  const datasets: DatasetMeta[] = [];
+  for (const result of results) {
+    if (result.status === 'fulfilled') {
+      datasets.push(...result.value);
+    }
+  }
+  return datasets;
+}
+
+export function buildDatasetGroups(datasets: DatasetMeta[]): DatasetGroup[] {
+  return Object.entries(GROUP_DESCRIPTIONS).map(([label, description]) => ({
     id: label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
     label,
     description,
-    datasets: DATASET_CATALOG.filter((ds) => ds.category === label),
-  })
-);
+    datasets: datasets.filter((ds) => ds.category === label),
+  }));
+}
