@@ -209,4 +209,4 @@ export async function resetStore(): Promise<void> {
     await getPool().query("TRUNCATE TABLE api_keys, users CASCADE");
 }
 
-export async function getCreditByUser(userId): Promise<void> {}
+export async function getCreditByUser(_userId: string): Promise<void> {}

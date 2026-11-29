@@ -71,7 +71,7 @@ describe('APIHub Backend', () => {
     expect(catalog.headers['x-response-time']).toMatch(/ms$/);
     expect(catalog.body.datasets.length).toBe(19);
     expect(catalog.body.groups.length).toBe(6);
-    expect(catalog.body.extraRoutes.length).toBeGreaterThanOrEqual(7);
+    expect(catalog.body.extraRoutes.length).toBeGreaterThanOrEqual(6);
 
     const openapi = await request(app).get('/api/openapi.json');
     expect(openapi.status).toBe(200);
@@ -185,7 +185,7 @@ describe('APIHub Backend', () => {
     expect(simPost.body.simulated).toBe(true);
     expect(simPost.body.data.todo).toBe('Test simulated create');
 
-    // Random, stats, nested user/product routes, mock-login, and echo
+    // Random, stats, and nested user/product routes
     const randomQuote = await request(app).get('/api/v1/entertainment/quotes/random').set('x-api-key', apiKey);
     expect(randomQuote.status).toBe(200);
     expect(randomQuote.body.data.quote).toBeTruthy();
@@ -202,21 +202,6 @@ describe('APIHub Backend', () => {
     const userPosts = await request(app).get('/api/v1/social/users/1/posts').set('x-api-key', apiKey);
     expect(userPosts.status).toBe(200);
     expect(userPosts.body.data.length).toBe(2);
-
-    const mockLogin = await request(app)
-      .post('/api/v1/auth/mock-login')
-      .set('x-api-key', apiKey)
-      .send({ email: 'amina@example.dev' });
-    expect(mockLogin.status).toBe(200);
-    expect(mockLogin.body.accessToken).toMatch(/^mock_jwt_/);
-
-    const echoRes = await request(app)
-      .post('/api/v1/echo?foo=bar')
-      .set('x-api-key', apiKey)
-      .send({ hello: 'world' });
-    expect(echoRes.status).toBe(200);
-    expect(echoRes.body.body.hello).toBe('world');
-    expect(echoRes.body.query.foo).toBe('bar');
 
     // Huge jokes dataset + filtered random jokes
     const jokesList = await request(app).get('/api/v1/entertainment/jokes?limit=100').set('x-api-key', apiKey);
@@ -249,8 +234,7 @@ describe('APIHub Backend', () => {
 
     // Malformed JSON returns 400
     const badJson = await request(app)
-      .post('/api/v1/echo')
-      .set('x-api-key', apiKey)
+      .post('/auth/login')
       .set('Content-Type', 'application/json')
       .send('{"broken":');
     expect(badJson.status).toBe(400);

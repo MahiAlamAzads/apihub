@@ -1,7 +1,4 @@
-import type { Request } from 'express';
-import { buildDatasetGroups, fetchCatalogDatasets } from './mock.data.js';
-
-const MAX_DELAY_MS = 5000;
+import { buildDatasetGroups, fetchCatalogDatasets } from './catalog.data.js';
 
 export async function getCatalogData() {
   const datasets = await fetchCatalogDatasets();
@@ -17,8 +14,6 @@ export async function getCatalogData() {
       { method: 'GET', path: '/api/v1/social/users/:id/posts', description: 'Posts authored by a user' },
       { method: 'GET', path: '/api/v1/social/users/:id/notifications', description: 'Notifications belonging to a user' },
       { method: 'GET', path: '/api/v1/ecommerce/products/:id/reviews', description: 'Reviews belonging to a product' },
-      { method: 'POST', path: '/api/v1/auth/mock-login', description: 'Simulated login returning a demo JWT and user profile' },
-      { method: 'ANY', path: '/api/v1/echo', description: 'Echo back HTTP method, query params, and JSON body' },
     ],
     queryParams: [
       { name: 'page', example: '?page=2&limit=5', description: 'Page number for offset pagination' },
@@ -34,52 +29,6 @@ export async function getCatalogData() {
   };
 }
 
-export async function getSimulatedOutcome(query: Request['query']): Promise<{
-  status: number;
-  body: Record<string, unknown>;
-} | null> {
-  const rawDelay = Number(query.delay);
-  if (Number.isFinite(rawDelay) && rawDelay > 0) {
-    const ms = Math.min(Math.floor(rawDelay), MAX_DELAY_MS);
-    await new Promise((resolve) => setTimeout(resolve, ms));
-  }
-
-  const rawStatus = Number(query.status);
-  if (Number.isInteger(rawStatus) && rawStatus >= 100 && rawStatus <= 599 && rawStatus !== 200) {
-    return {
-      status: rawStatus,
-      body: {
-        simulatedStatus: rawStatus,
-        message: `Simulated HTTP ${rawStatus} response from APIHub`,
-        timestamp: new Date().toISOString(),
-      },
-    };
-  }
-
-  return null;
-}
-
-export function simulateMockLogin(body: unknown) {
-  const payload = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
-  const email =
-    typeof payload.email === 'string' && payload.email.trim()
-      ? payload.email.trim()
-      : 'amina@example.dev';
-
-  return {
-    accessToken: `mock_jwt_${Buffer.from(email).toString('base64url')}`,
-    tokenType: 'Bearer',
-    expiresIn: 3600,
-    user: {
-      id: 1,
-      name: 'Demo Developer',
-      email,
-      role: 'developer',
-    },
-    simulated: true,
-  };
-}
-
 export async function getOpenApiSpec(serverUrl: string) {
   const datasets = await fetchCatalogDatasets();
   const paths: Record<string, unknown> = {
@@ -88,13 +37,6 @@ export async function getOpenApiSpec(serverUrl: string) {
     },
     '/api/catalog': {
       get: { summary: 'List all mock datasets and query parameters', responses: { '200': { description: 'Catalog' } } },
-    },
-    '/api/v1/echo': {
-      get: { summary: 'Echo request details', security: [{ ApiKeyAuth: [] }], responses: { '200': { description: 'Echoed request' } } },
-      post: { summary: 'Echo POST body and query', security: [{ ApiKeyAuth: [] }], responses: { '200': { description: 'Echoed request' } } },
-    },
-    '/api/v1/auth/mock-login': {
-      post: { summary: 'Simulated login returning a mock JWT', security: [{ ApiKeyAuth: [] }], responses: { '200': { description: 'Mock auth token' } } },
     },
   };
 

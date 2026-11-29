@@ -5,8 +5,7 @@ import rateLimit from 'express-rate-limit';
 import authRoutes from './modules/auth/auth.routes.js';
 import keyRoutes from './modules/keys/keys.routes.js';
 import creditRoutes from './modules/credit/credit.routes.js';
-import mockRoutes from './modules/mock/mock.routes.js';
-import * as mockController from './modules/mock/mock.controller.js';
+import * as catalogController from './modules/catalog/catalog.controller.js';
 import { createServiceGateway } from './gateway/serviceGateway.js';
 import { SERVICES } from './gateway/services.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -52,8 +51,8 @@ export function createApp() {
   });
 
   // Core APIHub routes
-  app.get('/api/catalog', mockController.catalog);
-  app.get('/api/openapi.json', mockController.openapi);
+  app.get('/api/catalog', catalogController.catalog);
+  app.get('/api/openapi.json', catalogController.openapi);
   app.use('/auth', authRoutes);
   app.use('/keys', keyRoutes);
   app.use('/credit', creditRoutes);
@@ -62,7 +61,6 @@ export function createApp() {
   for (const service of SERVICES) {
     app.use(service.mountPath, createServiceGateway(service));
   }
-  app.use('/api/v1', mockRoutes);
 
   app.use((_req, res) => {
     res.status(404).json({
