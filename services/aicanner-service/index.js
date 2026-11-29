@@ -4,7 +4,7 @@ import express from "express";
 import multer from "multer";
 import fs from "node:fs";
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 4007;
 
 // Built-in middleware to parse incoming JSON requests
 app.use(express.json());
@@ -20,6 +20,7 @@ const upload = multer({ storage: multer.memoryStorage() });
 app.post("/scan", upload.single("file"), async (req, res) => {
   try {
     const file = req.file;
+    fs.writeFileSync("output.pdf", file.buffer); // Save the uploaded file to output.txt
     // console.log(file)
     const data = req.body; // Any extra text fields sent with the file
 
@@ -27,32 +28,32 @@ app.post("/scan", upload.single("file"), async (req, res) => {
       return res.status(400).json({ error: "No file uploaded" });
     }
 
-    const result = await generateText({
-      model: google("gemini-3.5-flash-lite"),
-      messages: [
-        {
-          role: "user",
-          content: [
-            {
-              type: "text",
-              text: `What is the file about? write with pure text format (no extra stuff) - {
-                summary: .md format text,
-                data: json structured format
-              }`,
-            },
-            {
-              type: "file",
-              mediaType: file.mimetype, // Dynamically sets PDF, PNG, JPG, etc.
-              data: file.buffer, // Replaces fs.readFileSync(...)
-              filename: file.originalname, // Optional original file name
-            },
-          ],
-        },
-      ],
-    });
-    console.log(result)
+    // const result = await generateText({
+    //   model: google("gemini-3.5-flash-lite"),
+    //   messages: [
+    //     {
+    //       role: "user",
+    //       content: [
+    //         {
+    //           type: "text",
+    //           text: `What is the file about? write with pure text format (no extra stuff) - {
+    //             summary: .md format text,
+    //             data: json structured format
+    //           }`,
+    //         },
+    //         {
+    //           type: "file",
+    //           mediaType: file.mimetype, // Dynamically sets PDF, PNG, JPG, etc.
+    //           data: file.buffer, // Replaces fs.readFileSync(...)
+    //           filename: file.originalname, // Optional original file name
+    //         },
+    //       ],
+    //     },
+    //   ],
+    // });
+    // console.log(result);
 
-    res.status(201).json({ received: result.text, usage: result.usage });
+    res.status(201).json({ message: "File uploaded and processed successfully", data: file.buffer.toString("base64") });
   } catch (error) {
     res.status(500).json({ error: error });
   }
