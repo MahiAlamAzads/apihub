@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { generateText } from "ai";
 import { google } from "@ai-sdk/google";
 
-const result = await generateText({
+export const result = await generateText({
   model: google('gemini-3.5-flash-lite'),
   messages: [
     {
