@@ -152,6 +152,19 @@ export function App() {
             }
           />
           <Route
+            path="/playground/:serviceId"
+            element={
+              <PlaygroundPage
+                catalog={catalog}
+                apiKey={explorerKey}
+                onApiKeyChange={setExplorerKey}
+                onRequestCompleted={() => {
+                  if (user) void loadKeys();
+                }}
+              />
+            }
+          />
+          <Route
             path="/keys"
             element={
               <KeysPage

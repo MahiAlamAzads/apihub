@@ -53,6 +53,8 @@ export function createApp() {
   // Core APIHub routes
   app.get('/api/catalog', catalogController.catalog);
   app.get('/api/openapi.json', catalogController.openapi);
+
+  // Core APIHub routes for authentication, API keys, and credit management
   app.use('/auth', authRoutes);
   app.use('/keys', keyRoutes);
   app.use('/credit', creditRoutes);

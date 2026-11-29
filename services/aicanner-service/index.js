@@ -20,40 +20,49 @@ const upload = multer({ storage: multer.memoryStorage() });
 app.post("/scan", upload.single("file"), async (req, res) => {
   try {
     const file = req.file;
-    fs.writeFileSync("output.pdf", file.buffer); // Save the uploaded file to output.txt
-    // console.log(file)
     const data = req.body; // Any extra text fields sent with the file
 
     if (!file) {
       return res.status(400).json({ error: "No file uploaded" });
     }
 
-    // const result = await generateText({
-    //   model: google("gemini-3.5-flash-lite"),
-    //   messages: [
-    //     {
-    //       role: "user",
-    //       content: [
-    //         {
-    //           type: "text",
-    //           text: `What is the file about? write with pure text format (no extra stuff) - {
-    //             summary: .md format text,
-    //             data: json structured format
-    //           }`,
-    //         },
-    //         {
-    //           type: "file",
-    //           mediaType: file.mimetype, // Dynamically sets PDF, PNG, JPG, etc.
-    //           data: file.buffer, // Replaces fs.readFileSync(...)
-    //           filename: file.originalname, // Optional original file name
-    //         },
-    //       ],
-    //     },
-    //   ],
-    // });
-    // console.log(result);
+    const result = await generateText({
+      model: google("gemini-3.5-flash-lite"),
+      messages: [
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: `What is the file about? write with pure text format (no extra stuff) - {
+                summary: .md format text,
+                data: json structured format
+              }`,
+            },
+            {
+              type: "file",
+              mediaType: file.mimetype, // Dynamically sets PDF, PNG, JPG, etc.
+              data: file.buffer, // Replaces fs.readFileSync(...)
+              filename: file.originalname, // Optional original file name
+            },
+          ],
+        },
+      ],
+    });
+    console.log(result);
 
-    res.status(201).json({ message: "File uploaded and processed successfully", data: file.buffer.toString("base64") });
+    res.status(201).json({
+      message: "File uploaded and processed successfully",
+      data: data,
+      result: {
+        output: result.text,
+        tokens: {
+          input: result.usage.inputTokens,
+          output: result.usage.outputTokens,
+          total: result.usage.totalTokens,
+        },
+      },
+    });
   } catch (error) {
     res.status(500).json({ error: error });
   }

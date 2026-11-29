@@ -19,6 +19,7 @@ export function createServiceGateway(service: ServiceDefinition): Router {
 
   gateway.use(async (req: Request, res: Response) => {
     const baseUrl = getServiceUrl(service);
+    console.log(`Proxying request to ${service.name} at ${baseUrl}${req.url}`);
     const target = `${baseUrl}${req.url}`;
 
     try {
