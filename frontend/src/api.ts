@@ -3,10 +3,12 @@ import type { ApiKey, CatalogResponse, User } from './types';
 const TOKEN_STORAGE_KEY = 'apihub_token';
 
 export function getStoredToken(): string | null {
+  if (typeof window === 'undefined') return null;
   return localStorage.getItem(TOKEN_STORAGE_KEY);
 }
 
 export function setStoredToken(token: string | null): void {
+  if (typeof window === 'undefined') return;
   if (token) {
     localStorage.setItem(TOKEN_STORAGE_KEY, token);
   } else {

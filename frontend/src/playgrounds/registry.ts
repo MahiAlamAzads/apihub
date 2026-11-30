@@ -1,13 +1,3 @@
-import type { ComponentType } from 'react';
-import type { PlaygroundProps } from './shared';
-import { EcommercePlayground } from './EcommercePlayground';
-import { SocialPlayground } from './SocialPlayground';
-import { FinancePlayground } from './FinancePlayground';
-import { ProductivityPlayground } from './ProductivityPlayground';
-import { EntertainmentPlayground } from './EntertainmentPlayground';
-import { ReferencePlayground } from './ReferencePlayground';
-import { AiScannerPlayground } from './AiScannerPlayground';
-
 export interface ServicePlaygroundEntry {
   id: string;
   label: string;
@@ -15,7 +5,6 @@ export interface ServicePlaygroundEntry {
   basePath: string;
   tagline: string;
   resources: string[];
-  component: ComponentType<PlaygroundProps>;
 }
 
 export const PLAYGROUND_SERVICES: ServicePlaygroundEntry[] = [
@@ -26,7 +15,6 @@ export const PLAYGROUND_SERVICES: ServicePlaygroundEntry[] = [
     basePath: '/api/v1/ecommerce',
     tagline: 'Products, categories, carts, orders, and reviews',
     resources: ['products', 'categories', 'carts', 'orders', 'reviews'],
-    component: EcommercePlayground,
   },
   {
     id: 'social',
@@ -35,7 +23,6 @@ export const PLAYGROUND_SERVICES: ServicePlaygroundEntry[] = [
     basePath: '/api/v1/social',
     tagline: 'Users, posts, comments, notifications, and nested social routes',
     resources: ['users', 'posts', 'comments', 'notifications'],
-    component: SocialPlayground,
   },
   {
     id: 'finance',
@@ -44,7 +31,6 @@ export const PLAYGROUND_SERVICES: ServicePlaygroundEntry[] = [
     basePath: '/api/v1/finance',
     tagline: 'Invoices, credit/debit ledger transactions, and tech jobs',
     resources: ['invoices', 'transactions', 'jobs'],
-    component: FinancePlayground,
   },
   {
     id: 'productivity',
@@ -53,7 +39,6 @@ export const PLAYGROUND_SERVICES: ServicePlaygroundEntry[] = [
     basePath: '/api/v1/productivity',
     tagline: 'Todos, priority filters, events, and PATCH/POST mutations',
     resources: ['todos', 'events'],
-    component: ProductivityPlayground,
   },
   {
     id: 'entertainment',
@@ -62,7 +47,6 @@ export const PLAYGROUND_SERVICES: ServicePlaygroundEntry[] = [
     basePath: '/api/v1/entertainment',
     tagline: '60 jokes, quotes, movies, and food recipes',
     resources: ['jokes', 'quotes', 'movies', 'recipes'],
-    component: EntertainmentPlayground,
   },
   {
     id: 'reference',
@@ -71,7 +55,6 @@ export const PLAYGROUND_SERVICES: ServicePlaygroundEntry[] = [
     basePath: '/api/v1/reference',
     tagline: '250 countries with ISO codes, currencies, and calling codes',
     resources: ['countries'],
-    component: ReferencePlayground,
   },
   {
     id: 'aicanner',
@@ -80,13 +63,8 @@ export const PLAYGROUND_SERVICES: ServicePlaygroundEntry[] = [
     basePath: '/api/v1/aicanner',
     tagline: 'Multipart file upload & document scanner microservice',
     resources: ['scan'],
-    component: AiScannerPlayground,
   },
 ];
-
-export function getPlaygroundById(id?: string): ServicePlaygroundEntry {
-  return PLAYGROUND_SERVICES.find((s) => s.id === id) ?? PLAYGROUND_SERVICES[0];
-}
 
 export function findPlaygroundIdForResource(resource?: string | null): string {
   if (!resource) return PLAYGROUND_SERVICES[0].id;

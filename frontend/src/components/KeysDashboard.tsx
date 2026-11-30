@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, type FormEvent } from 'react';
 import { api } from '../api';
 import type { ApiKey, User } from '../types';

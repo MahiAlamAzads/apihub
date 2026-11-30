@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 
 const STORAGE_KEY = 'color-scheme';
@@ -23,7 +25,7 @@ function applyMetaScheme(scheme: 'light' | 'dark' | null) {
 }
 
 export function ThemeToggle() {
-  const [rendered, setRendered] = useState<'light' | 'dark'>(() => getStoredScheme() ?? getSystemScheme());
+  const [rendered, setRendered] = useState<'light' | 'dark'>('light');
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -34,6 +36,7 @@ export function ThemeToggle() {
       setRendered(stored ?? (mq.matches ? 'dark' : 'light'));
     };
 
+    sync();
     mq.addEventListener('change', sync);
     window.addEventListener('storage', sync);
     return () => {

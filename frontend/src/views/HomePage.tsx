@@ -1,5 +1,7 @@
+'use client';
+
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { findPlaygroundIdForResource } from '../playgrounds/registry';
 import type { CatalogResponse, User } from '../types';
 
@@ -27,19 +29,19 @@ export function HomePage({ catalog, user }: HomePageProps) {
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
           <Link
-            to={user ? '/keys' : '/auth'}
+            href={user ? '/keys' : '/auth'}
             className="inline-flex items-center justify-center rounded-lg border border-transparent bg-accent px-4 py-[0.55rem] text-[0.9rem] font-semibold text-accent-contrast no-underline"
           >
             {user ? 'Manage My API Keys' : 'Get Your Free API Key'}
           </Link>
           <Link
-            to="/playground"
+            href="/playground"
             className="inline-flex items-center justify-center rounded-lg border border-border bg-surface-muted px-4 py-[0.55rem] text-[0.9rem] font-semibold text-text no-underline"
           >
             Open Live Playground
           </Link>
           <Link
-            to="/docs"
+            href="/docs"
             className="inline-flex items-center justify-center rounded-lg border border-border bg-surface-muted px-4 py-[0.55rem] text-[0.9rem] font-semibold text-text no-underline"
           >
             Read API Docs
@@ -69,7 +71,7 @@ export function HomePage({ catalog, user }: HomePageProps) {
           <h3 className="m-0 text-[1.17rem] font-bold">
             Mock Datasets by Category ({catalog?.datasets.length ?? 0})
           </h3>
-          <Link to="/docs" className="text-[0.9rem] text-muted">
+          <Link href="/docs" className="text-[0.9rem] text-muted">
             View full docs →
           </Link>
         </div>
@@ -122,7 +124,7 @@ export function HomePage({ catalog, user }: HomePageProps) {
                     <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
                       <code className="text-xs">{ds.endpoint}</code>
                       <Link
-                        to={`/playground/${findPlaygroundIdForResource(ds.name)}?resource=${encodeURIComponent(ds.name)}`}
+                        href={`/playground/${findPlaygroundIdForResource(ds.name)}?resource=${encodeURIComponent(ds.name)}`}
                         className="inline-flex items-center justify-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-text no-underline"
                       >
                         Try it
@@ -153,7 +155,7 @@ export function HomePage({ catalog, user }: HomePageProps) {
                 <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
                   <code className="text-xs">POST /api/v1/aicanner/scan</code>
                   <Link
-                    to="/playground/aicanner"
+                    href="/playground/aicanner"
                     className="inline-flex items-center justify-center rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-text no-underline"
                   >
                     Try it

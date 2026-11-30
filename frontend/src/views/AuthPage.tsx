@@ -1,4 +1,6 @@
-import { useNavigate } from 'react-router-dom';
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { AuthPanel } from '../components/AuthPanel';
 import type { ApiKey, User } from '../types';
 
@@ -7,14 +9,14 @@ interface AuthPageProps {
 }
 
 export function AuthPage({ onAuthenticated }: AuthPageProps) {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   return (
     <div className="grid justify-items-center pt-4">
       <AuthPanel
         onAuthenticated={(user, initialKey) => {
           onAuthenticated(user, initialKey);
-          navigate('/keys');
+          router.push('/keys');
         }}
       />
     </div>

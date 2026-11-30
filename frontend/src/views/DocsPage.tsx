@@ -1,5 +1,7 @@
+'use client';
+
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { findPlaygroundIdForResource } from '../playgrounds/registry';
 import type { CatalogResponse } from '../types';
 
@@ -96,7 +98,7 @@ fetch("http://localhost:4000/api/v1/products?apiKey=YOUR_FREE_API_KEY");`}</pre>
                       ))}
                     </div>
                     <Link
-                      to={`/playground/${findPlaygroundIdForResource(ds.name)}?resource=${encodeURIComponent(ds.name)}`}
+                      href={`/playground/${findPlaygroundIdForResource(ds.name)}?resource=${encodeURIComponent(ds.name)}`}
                       className="mt-2 inline-flex items-center justify-center rounded-lg border border-border bg-surface-muted px-3.5 py-1.5 text-sm font-semibold text-text no-underline"
                     >
                       Open in Playground
