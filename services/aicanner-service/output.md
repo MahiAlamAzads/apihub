@@ -86,7 +86,7 @@
         "style": "APACARGOIB T",
         "size": "20/3",
         "qty": 73.0,
-        "uom": "CONE",
+         "uom": "CONE",
         "unit_price": 60.0,
         "sub_total": 4380.0
       }
@@ -99,6 +99,6 @@
     "total": 22100.0,
     "currency": "BDT",
     "amount_in_words": "TWENTY TWO THOUSAND ONE HUNDRED TAKA ONLY.."
-  }
+   } 
 }
 ```
