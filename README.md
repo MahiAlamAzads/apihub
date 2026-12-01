@@ -1,6 +1,6 @@
 # APIHub
 
-Free mock REST API platform for frontend developers, built with **Node.js + Express + TypeScript** (`backend/`) and **React + Vite + TypeScript** (`frontend/`).
+Free mock REST API platform for frontend developers, built with **Node.js + Express + TypeScript** (`backend/`) and **Next.js + React + TypeScript** (`frontend/`).
 
 ## Features
 - **Free Developer Accounts & API Keys** (`/auth/register`, `/auth/login`, `/keys`) with up to 5 keys per free account, request counting, enable/disable toggle, and future-ready `plan` tiers.
@@ -22,7 +22,7 @@ Each service runs independently on its own port locally (or on a separate host/d
 
 | App / Service | Default Port | Env Variable |
 | --- | --- | --- |
-| Frontend (Vite) | `http://localhost:5173` | — |
+| Frontend (Next.js) | `http://localhost:5173` | — |
 | API Gateway (`backend/`) | `http://localhost:4000` | `PORT` |
 | `ecommerce-service` | `http://localhost:4001` | `ECOMMERCE_SERVICE_URL` |
 | `social-service` | `http://localhost:4002` | `SOCIAL_SERVICE_URL` |

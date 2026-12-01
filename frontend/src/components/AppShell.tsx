@@ -42,8 +42,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const loadKeys = useCallback(async () => {
     try {
       const res = await api.listKeys();
-      setKeys(res.keys);
-      setExplorerKey((prev) => prev || res.keys.find((k) => k.active)?.key || '');
+      const nextKeys = Array.isArray(res?.keys) ? res.keys : [];
+      setKeys(nextKeys);
+      setExplorerKey((prev) => prev || nextKeys.find((k) => k.active)?.key || '');
     } catch {
       setKeys([]);
     }

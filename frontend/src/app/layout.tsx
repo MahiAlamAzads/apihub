@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import type { ReactNode } from 'react';
 import { AppShell } from '../components/AppShell';
 import '../index.css';
@@ -23,9 +24,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="color-scheme" content="light dark" />
-        <script dangerouslySetInnerHTML={{ __html: colorSchemeInitScript }} />
       </head>
       <body>
+        <Script id="color-scheme-init" strategy="beforeInteractive">
+          {colorSchemeInitScript}
+        </Script>
         <AppShell>{children}</AppShell>
       </body>
     </html>

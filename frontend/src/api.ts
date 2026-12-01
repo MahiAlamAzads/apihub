@@ -19,6 +19,7 @@ export function setStoredToken(token: string | null): void {
 async function requestJson<T>(url: string, options: RequestInit = {}): Promise<T> {
   const token = getStoredToken();
   const headers = new Headers(options.headers);
+  headers.set('x-apihub-api', '1');
   if (!headers.has('Content-Type') && options.body) {
     headers.set('Content-Type', 'application/json');
   }

@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { CatalogResponse } from '../types';
 
 export interface PlaygroundProps {
@@ -30,7 +30,7 @@ export const buttonSecondaryCls =
   'inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border bg-surface-muted px-3.5 py-2 text-sm font-semibold text-text cursor-pointer disabled:opacity-60';
 
 export function getOrigin(): string {
-  return typeof window !== 'undefined' ? window.location.origin : 'http://localhost:4000';
+  return 'http://localhost:4000';
 }
 
 export function buildQueryString(params: Record<string, string | undefined>): string {
@@ -193,10 +193,17 @@ export function SimulationDetails(props: {
 
 export function SnippetPanel({ snippet }: { snippet: string }) {
   const [copied, setCopied] = useState(false);
+  const [origin, setOrigin] = useState('http://localhost:4000');
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  const displaySnippet = snippet.replaceAll('http://localhost:4000', origin);
 
   async function handleCopy() {
     try {
-      await navigator.clipboard.writeText(snippet);
+      await navigator.clipboard.writeText(displaySnippet);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -217,7 +224,7 @@ export function SnippetPanel({ snippet }: { snippet: string }) {
           </button>
         </div>
       </div>
-      <pre>{snippet}</pre>
+      <pre>{displaySnippet}</pre>
     </div>
   );
 }
